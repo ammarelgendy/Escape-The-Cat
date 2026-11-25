@@ -1,4 +1,5 @@
 import pygame
+from algorithms import a_star
 
 # ---------- SETTINGS ----------
 TILE = 40
@@ -26,6 +27,7 @@ WALL_COLOR  = (40, 60, 120)
 FLOOR_COLOR = (230, 230, 230)
 MOUSE_COLOR = (150, 150, 150)   # NEW: grey mouse
 CAT_COLOR   = (230, 120, 30)    # orange cat
+CAT_SPEED = 20                  # cat moves once every 20 frames (bigger = slower)
 
 # ---------- HELPERS ----------
 def is_wall(row, col):           # NEW: True if this square is a wall
@@ -70,6 +72,7 @@ clock = pygame.time.Clock()
 
 mouse_pos = (1, 1)               # NEW: start at top-left corner (row 1, col 1)
 cat_pos = (13, 13)               # cat starts at the bottom-right corner
+frame_count = 0
 
 running = True
 while running:
@@ -92,6 +95,20 @@ while running:
             if not is_wall(row, col):        # only move if it's not a wall
                 mouse_pos = (row, col)
 
+    # ---- CAT AI ----
+    frame_count += 1
+    if frame_count >= CAT_SPEED:
+        frame_count = 0
+        path, expanded = a_star(MAZE, cat_pos, mouse_pos)
+        if len(path) > 1:
+            cat_pos = path[1]        # path[0] is where the cat is now, path[1] is its next step
+
+    # ---- CAUGHT? ----
+    if cat_pos == mouse_pos:
+        print("Caught! 😿")
+        mouse_pos = (1, 1)           # send both back to the start
+        cat_pos = (13, 13)
+    
     draw_maze(screen)
     draw_mouse(screen, mouse_pos)    # NEW
     draw_cat(screen, cat_pos)
