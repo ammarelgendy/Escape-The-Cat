@@ -84,22 +84,80 @@ def draw_maze(screen):
 
 
 def draw_mouse(screen, pos):
-    row, col = pos
-    center_x = col * TILE + TILE // 2
-    center_y = row * TILE + TILE // 2
-    pygame.draw.circle(screen, MOUSE_COLOR, (center_x, center_y), TILE // 2 - 6)
-
-
-def draw_cat(screen, pos):
+    """Original cartoon mouse: small grey body, big pink ears, long tail."""
     row, col = pos
     x = col * TILE
     y = row * TILE
     cx = x + TILE // 2
-    cy = y + TILE // 2
-    pygame.draw.polygon(screen, CAT_COLOR, [(x + 6, y + 14), (x + 12, y + 2), (x + 18, y + 12)])
-    pygame.draw.polygon(screen, CAT_COLOR, [(x + 22, y + 12), (x + 28, y + 2), (x + 34, y + 14)])
-    pygame.draw.circle(screen, CAT_COLOR, (cx, cy + 3), TILE // 2 - 6)
+    cy = y + TILE // 2 + 3
 
+    grey = (175, 175, 185)
+    dark = (120, 120, 130)
+    pink = (245, 160, 180)
+    black = (20, 20, 20)
+
+    # tail (curvy line behind the body)
+    pygame.draw.lines(screen, pink, False,
+                      [(cx + 8, cy + 8), (cx + 14, cy + 12), (cx + 17, cy + 7), (cx + 19, cy + 13)], 2)
+    # ears
+    pygame.draw.circle(screen, grey, (cx - 9, cy - 9), 7)
+    pygame.draw.circle(screen, grey, (cx + 9, cy - 9), 7)
+    pygame.draw.circle(screen, pink, (cx - 9, cy - 9), 4)
+    pygame.draw.circle(screen, pink, (cx + 9, cy - 9), 4)
+    # head / body
+    pygame.draw.ellipse(screen, grey, (cx - 10, cy - 9, 20, 18))
+    pygame.draw.ellipse(screen, dark, (cx - 10, cy - 9, 20, 18), 1)
+    # eyes
+    pygame.draw.circle(screen, black, (cx - 4, cy - 2), 2)
+    pygame.draw.circle(screen, black, (cx + 4, cy - 2), 2)
+    # nose
+    pygame.draw.circle(screen, pink, (cx, cy + 3), 2)
+    # whiskers
+    pygame.draw.line(screen, dark, (cx - 2, cy + 3), (cx - 9, cy + 1), 1)
+    pygame.draw.line(screen, dark, (cx - 2, cy + 4), (cx - 9, cy + 6), 1)
+    pygame.draw.line(screen, dark, (cx + 2, cy + 3), (cx + 9, cy + 1), 1)
+    pygame.draw.line(screen, dark, (cx + 2, cy + 4), (cx + 9, cy + 6), 1)
+
+
+def draw_cat(screen, pos):
+    """Original cartoon cat: ginger tabby with stripes and green eyes."""
+    row, col = pos
+    x = col * TILE
+    y = row * TILE
+    cx = x + TILE // 2
+    cy = y + TILE // 2 + 3
+
+    orange = (235, 135, 40)
+    stripe = (180, 85, 20)
+    pink = (245, 160, 180)
+    green = (90, 200, 90)
+    black = (20, 20, 20)
+    white = (255, 245, 230)
+
+    # ears (outer orange, inner pink)
+    pygame.draw.polygon(screen, orange, [(cx - 15, cy - 4), (cx - 12, cy - 19), (cx - 3, cy - 11)])
+    pygame.draw.polygon(screen, orange, [(cx + 15, cy - 4), (cx + 12, cy - 19), (cx + 3, cy - 11)])
+    pygame.draw.polygon(screen, pink, [(cx - 12, cy - 7), (cx - 11, cy - 15), (cx - 6, cy - 10)])
+    pygame.draw.polygon(screen, pink, [(cx + 12, cy - 7), (cx + 11, cy - 15), (cx + 6, cy - 10)])
+    # head
+    pygame.draw.circle(screen, orange, (cx, cy), 14)
+    # forehead stripes
+    pygame.draw.line(screen, stripe, (cx, cy - 13), (cx, cy - 7), 2)
+    pygame.draw.line(screen, stripe, (cx - 5, cy - 12), (cx - 4, cy - 7), 2)
+    pygame.draw.line(screen, stripe, (cx + 5, cy - 12), (cx + 4, cy - 7), 2)
+    # muzzle
+    pygame.draw.ellipse(screen, white, (cx - 7, cy + 1, 14, 10))
+    # eyes: green with slit pupils
+    pygame.draw.ellipse(screen, green, (cx - 9, cy - 5, 7, 7))
+    pygame.draw.ellipse(screen, green, (cx + 2, cy - 5, 7, 7))
+    pygame.draw.line(screen, black, (cx - 6, cy - 4), (cx - 6, cy + 1), 2)
+    pygame.draw.line(screen, black, (cx + 5, cy - 4), (cx + 5, cy + 1), 2)
+    # nose
+    pygame.draw.polygon(screen, pink, [(cx - 2, cy + 2), (cx + 2, cy + 2), (cx, cy + 4)])
+    # whiskers
+    for dy in (4, 7):
+        pygame.draw.line(screen, black, (cx - 5, cy + dy), (cx - 17, cy + dy - 2), 1)
+        pygame.draw.line(screen, black, (cx + 5, cy + dy), (cx + 17, cy + dy - 2), 1)
 
 def draw_cheese(screen, cheese):
     for row, col in cheese:
