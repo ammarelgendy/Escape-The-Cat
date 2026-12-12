@@ -28,9 +28,9 @@ FLOOR_COLOR  = (230, 230, 230)
 MOUSE_COLOR  = (150, 150, 150)
 CAT_COLOR    = (230, 120, 30)
 CHEESE_COLOR = (250, 210, 50)
-PATH_COLOR   = (255, 170, 90)     # NEW: light orange dots for the cat's plan
-BAR_COLOR    = (20, 20, 30)       # NEW: dark info bar at the bottom
-BAR_HEIGHT   = 60                 # NEW: height of the info bar in pixels
+PATH_COLOR   = (255, 170, 90)     # light orange dots for the cat's plan
+BAR_COLOR    = (20, 20, 30)       # dark info bar at the bottom
+BAR_HEIGHT   = 70                 # height of the info bar in pixels
 
 CAT_SPEED = 20                    # cat moves once every 20 frames (bigger = slower)
 
@@ -51,7 +51,7 @@ def new_game():                   # puts everything back at the start
     cat_pos = CAT_START
     cheese = list(CHEESE_START)   # a fresh copy of the cheese list
     state = "playing"             # can be "playing", "won" or "lost"
-    stats = {                     # NEW: numbers for the report
+    stats = {                     # numbers for the report
         "last": 0,                # nodes expanded in the latest search
         "total": 0,               # nodes expanded in the whole game
         "steps": 0,               # how many steps the cat took
@@ -60,7 +60,7 @@ def new_game():                   # puts everything back at the start
     return mouse_pos, cat_pos, cheese, state, stats
 
 
-def print_report(result, cat_mode, stats, eaten):   # NEW: summary in the terminal
+def print_report(result, cat_mode, stats, eaten):   # summary in the terminal
     print("----------------------------------------")
     print("Result:        ", result)
     print("Cat:           ", CAT_NAMES[cat_mode])
@@ -159,6 +159,7 @@ def draw_cat(screen, pos):
         pygame.draw.line(screen, black, (cx - 5, cy + dy), (cx - 17, cy + dy - 2), 1)
         pygame.draw.line(screen, black, (cx + 5, cy + dy), (cx + 17, cy + dy - 2), 1)
 
+
 def draw_cheese(screen, cheese):
     for row, col in cheese:
         x = col * TILE
@@ -166,22 +167,22 @@ def draw_cheese(screen, cheese):
         pygame.draw.polygon(screen, CHEESE_COLOR, [(x + 8, y + 30), (x + 32, y + 30), (x + 32, y + 12)])
 
 
-def draw_path(screen, path):      # NEW: dots showing where the cat plans to go
+def draw_path(screen, path):      # dots showing where the cat plans to go
     for row, col in path[1:-1]:   # skip the cat's own square and the mouse's square
         center_x = col * TILE + TILE // 2
         center_y = row * TILE + TILE // 2
         pygame.draw.circle(screen, PATH_COLOR, (center_x, center_y), 5)
 
 
-def draw_info_bar(screen, cat_mode, stats, eaten):   # NEW: live numbers under the maze
+def draw_info_bar(screen, cat_mode, stats, eaten):   # live numbers under the maze
     top = ROWS * TILE
     pygame.draw.rect(screen, BAR_COLOR, (0, top, COLS * TILE, BAR_HEIGHT))
     font = pygame.font.SysFont(None, 24)
     line1 = CAT_NAMES[cat_mode] + "    Cheese: " + str(eaten) + "/" + str(len(CHEESE_START))
     line2 = ("Last search: " + str(stats["last"]) + " nodes    Total: " + str(stats["total"])
              + "    Steps: " + str(stats["steps"]) + "    Stuck: " + str(stats["stuck"]))
-    screen.blit(font.render(line1, True, (255, 255, 255)), (10, top + 8))
-    screen.blit(font.render(line2, True, (180, 220, 255)), (10, top + 34))
+    screen.blit(font.render(line1, True, (255, 255, 255)), (10, top + 12))
+    screen.blit(font.render(line2, True, (180, 220, 255)), (10, top + 38))
 
 
 def draw_message(screen, title, subtitle, color):
@@ -201,14 +202,26 @@ def draw_message(screen, title, subtitle, color):
 
 
 # ---------- GAME ----------
+# Stop Windows from blowing the window up with display scaling (it made the window
+# taller than the screen and cut off the info bar). SCALED below resizes it properly.
+try:
+    import ctypes
+    ctypes.windll.user32.SetProcessDPIAware()
+except (ImportError, AttributeError, OSError):
+    pass                          # not on Windows: nothing to do
+
 pygame.init()
-screen = pygame.display.set_mode((COLS * TILE, ROWS * TILE + BAR_HEIGHT))   # NEW: taller window
+# SCALED: the game is drawn at its normal size, then stretched evenly to fit the window.
+# RESIZABLE: the window can be resized and maximized.
+screen = pygame.display.set_mode((COLS * TILE, ROWS * TILE + BAR_HEIGHT),
+                                 pygame.SCALED | pygame.RESIZABLE)
+pygame.display.set_caption("Escape the Cat")
 clock = pygame.time.Clock()
 
 mouse_pos, cat_pos, cheese, state, stats = new_game()
 frame_count = 0
-cat_path = []                     # NEW: the cat's latest plan
-show_path = True                  # NEW: press P to show / hide it
+cat_path = []                     # the cat's latest plan
+show_path = True                  # press P to show / hide it
 cat_mode = 1                      # 1 = A*, 2 = Greedy, 3 = Hill Climbing
 
 running = True
@@ -228,7 +241,7 @@ while running:
             elif event.key == pygame.K_r:                    # R = restart
                 mouse_pos, cat_pos, cheese, state, stats = new_game()
                 cat_path = []
-            elif event.key == pygame.K_p:                    # NEW: P = show / hide path
+            elif event.key == pygame.K_p:                    # P = show / hide path
                 show_path = not show_path
 
             # arrow keys only work while playing
@@ -251,7 +264,7 @@ while running:
                     cheese.remove(mouse_pos)
                     if len(cheese) == 0:
                         state = "won"
-                        print_report("WON", cat_mode, stats, len(CHEESE_START))   # NEW
+                        print_report("WON", cat_mode, stats, len(CHEESE_START))
 
     # ---- CAT AI (only while playing) ----
     if state == "playing":
@@ -265,7 +278,7 @@ while running:
             else:
                 path, expanded = hill_climbing(MAZE, cat_pos, mouse_pos)
 
-            # NEW: update the numbers
+            # update the numbers
             stats["last"] = expanded
             stats["total"] += expanded
             cat_path = path
@@ -279,18 +292,17 @@ while running:
         # ---- CAUGHT? ----
         if cat_pos == mouse_pos:
             state = "lost"
-            print_report("CAUGHT", cat_mode, stats, len(CHEESE_START) - len(cheese))   # NEW
+            print_report("CAUGHT", cat_mode, stats, len(CHEESE_START) - len(cheese))
 
     # ---- DRAW EVERYTHING ----
     eaten = len(CHEESE_START) - len(cheese)
-    pygame.display.set_caption("Escape the Cat")
     draw_maze(screen)
     if show_path:
-        draw_path(screen, cat_path)   # NEW
+        draw_path(screen, cat_path)
     draw_cheese(screen, cheese)
     draw_mouse(screen, mouse_pos)
     draw_cat(screen, cat_pos)
-    draw_info_bar(screen, cat_mode, stats, eaten)   # NEW
+    draw_info_bar(screen, cat_mode, stats, eaten)
 
     if state == "won":
         draw_message(screen, "YOU WIN!", "Press R to play again", (100, 230, 100))
